@@ -2,6 +2,13 @@
 
 **Phase:** 1 — first current-data ingestion increment implemented locally; historical import deferred.
 
+## Player-history import — 2026-12-27
+
+- Owner approved a complete, throttled, resumable import and comparison against gameweek endpoints. The run using frozen baseline `20261227T204725Z-53ec0587` completed: 689/689 player checkpoints, 11,325 player-fixture rows and no duplicate `(season, player, fixture)` keys. Raw checkpoint: `data/raw/player-history/20261227T204739Z-f279f370`; validated output: `data/processed/player-history/20261227T204739Z-f279f370`.
+- Initial import was interrupted after 75 players and resumed successfully without discarding completed responses. Per-player fetch completion ranged from 20:47:39 to 21:01:28 UTC; the multi-minute result is not an atomic as-of snapshot. API terms and redistribution conditions remain unverified.
+- `event_coverage` compared GW1–GW17: all 11,325 player-gameweek fixture sets matched; eight selected aggregate fields matched for all 10,636 cases in GW1–GW16. In ongoing GW17, differences occurred in all eight fields (e.g. 18 minutes, 7 points and 3 xG cases). The source observations were collected at different times; do not assert a cause. No double gameweek was present in the frozen schedule; a synthetic test covers aggregation but real DGW coverage remains unverified. Local detail: `data/raw/event-coverage/20261227T204739Z-f279f370/comparison.json`.
+- Import histories with `python -m fpl_lab.ingestion.player_history --snapshot <completed-snapshot> --interval 1`; use `--resume <raw-checkpoint>` after interruption. One process per checkpoint. HTTP 429 stops the run. `event_coverage --history <completed-history>` is a separate opt-in live check. Final local checks: `.venv\Scripts\python.exe -m pytest` — **25 passed**; `.venv\Scripts\python.exe -m ruff check .` — **passed**. A prior concurrent full test hit Streamlit AppTest's default three-second timeout on a loaded machine; the test timeout was raised to 15 seconds and the full suite then passed. GitHub CI has not run on this increment.
+
 ## Current-data increment — 2026-12-27
 
 - Owner approved raw JSON snapshots plus normalized Parquet, and prioritizing the current FPL API over the historical import. The first implementation covers public `bootstrap-static/` and `fixtures/` only, with bounded retries, a 60-minute cache, explicit season argument, UTC source timestamps, content hashes and a manifest. `pandas` and `pyarrow` are direct locked dependencies. Data and app/model code remain separate.

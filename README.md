@@ -29,6 +29,18 @@ From the project root, choose the actual current season explicitly:
 
 Raw JSON and validated Parquet tables are written under ignored `data/raw/` and `data/processed/`. The command reuses a completed snapshot for up to 60 minutes; add `--max-age-minutes 0` to request a fresh one. Season labels are supplied by the user and are not independently verified against the API. See `docs/data_sources.md` for timestamps, validation, limitations and source terms. This command requires network access; ordinary tests do not.
 
+## Import player histories
+
+Start a complete, sequential import using a completed baseline snapshot directory:
+
+```powershell
+.\.venv\Scripts\python.exe -m fpl_lab.ingestion.player_history --snapshot data\processed\SNAPSHOT_ID --interval 1
+```
+
+Use the actual snapshot directory in place of `SNAPSHOT_ID`. This can take more than ten minutes for hundreds of players. The command prints a checkpoint path; if interrupted, resume that same run with `--resume data\raw\player-history\RUN_ID --interval 1`. Run only one process for a given checkpoint. A 429 response stops the run; resume later rather than repeatedly retrying. The completed output is a normalized player-fixture table, while the full original response for each player remains in the raw directory. See `docs/data_sources.md` for the precise contract.
+
+To compare gameweek endpoint coverage after an import, run `.\.venv\Scripts\python.exe -m fpl_lab.ingestion.event_coverage --history data\processed\player-history\RUN_ID`. This makes one additional public API request per event represented in the histories and writes a local comparison report. It is an opt-in live check, not part of offline tests.
+
 ## Planned features
 
 - Player Analytics — statistics, prices, xG/xA, DEFCON, xPts and player comparisons.
