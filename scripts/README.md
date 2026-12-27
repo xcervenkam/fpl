@@ -1,3 +1,3 @@
 # Scripts
 
-Add explicit refresh, normalization, model fitting, forecasting and evaluation commands as their roadmap phases are implemented. Keep scripts as orchestration; business and statistical logic belongs in src/fpl_lab. No network refresh script is implemented yet.
+Keep command-line orchestration small; business and statistical logic belongs in `src/fpl_lab`. The current network refresh and player-history commands are Python modules documented in the root README. Model fitting, forecasting and evaluation commands have not been implemented.

@@ -1,20 +1,28 @@
 # PROJECT_STATE
 
-**Phase:** 1 — first current-data ingestion increment implemented locally; historical import deferred.
+**Phase:** 1 — current-data ingestion and player histories implemented; as-of/finalization design accepted but not implemented. Historical import deferred.
+
+## Finalization and backtest design — 2026-12-27
+
+- Owner accepted conservative official FPL-points eligibility: fixture `finished=true` with scores and linked gameweek `data_checked=true`; unknown status is ineligible. Owner also accepted strict pre-deadline, fully recorded inputs without retroactive substitution of missing prices or status. Full design and acceptance tests: `docs/decisions/0001-finalization-and-as-of.md`. **Not implemented**: current player histories still include in-progress/unfinalized rows; there is no cutoff-enforcing backtest or scheduled pre-deadline collection.
+- At 21:11 UTC, the public `event-status/` returned two GW17 dates with `bonus_added=false` and `points="p"`. The prior fixture snapshot had nine provisional-finished but not finished fixtures and `data_checked=false` for GW17. These observations are not a formal API guarantee.
+- Pending design choices before scheduling implementation: when to start and finish pre-deadline collection given the 689-request import duration, how to handle missed/partial captures, retention and local versus hosted scheduling. Any scheduler or paid/cloud deployment needs the relevant owner decision.
+- Commits `94f7b7b` and `e686b78` were pushed on request; [GitHub CI run 52172203880](https://github.com/xcervenkam/fpl/actions/runs/52172203880) passed checkout, locked installation, Ruff and offline tests. This later documentation-only change requires its own CI result after push.
+- Removed only the previously downloaded Python installer and two temporary Streamlit logs from `.remote-inspection`; preserved raw/processed snapshots and the prior empty Git metadata backup.
 
 ## Player-history import — 2026-12-27
 
 - Owner approved a complete, throttled, resumable import and comparison against gameweek endpoints. The run using frozen baseline `20261227T204725Z-53ec0587` completed: 689/689 player checkpoints, 11,325 player-fixture rows and no duplicate `(season, player, fixture)` keys. Raw checkpoint: `data/raw/player-history/20261227T204739Z-f279f370`; validated output: `data/processed/player-history/20261227T204739Z-f279f370`.
 - Initial import was interrupted after 75 players and resumed successfully without discarding completed responses. Per-player fetch completion ranged from 20:47:39 to 21:01:28 UTC; the multi-minute result is not an atomic as-of snapshot. API terms and redistribution conditions remain unverified.
 - `event_coverage` compared GW1–GW17: all 11,325 player-gameweek fixture sets matched; eight selected aggregate fields matched for all 10,636 cases in GW1–GW16. In ongoing GW17, differences occurred in all eight fields (e.g. 18 minutes, 7 points and 3 xG cases). The source observations were collected at different times; do not assert a cause. No double gameweek was present in the frozen schedule; a synthetic test covers aggregation but real DGW coverage remains unverified. Local detail: `data/raw/event-coverage/20261227T204739Z-f279f370/comparison.json`.
-- Import histories with `python -m fpl_lab.ingestion.player_history --snapshot <completed-snapshot> --interval 1`; use `--resume <raw-checkpoint>` after interruption. One process per checkpoint. HTTP 429 stops the run. `event_coverage --history <completed-history>` is a separate opt-in live check. Final local checks: `.venv\Scripts\python.exe -m pytest` — **25 passed**; `.venv\Scripts\python.exe -m ruff check .` — **passed**. A prior concurrent full test hit Streamlit AppTest's default three-second timeout on a loaded machine; the test timeout was raised to 15 seconds and the full suite then passed. GitHub CI has not run on this increment.
+- Import histories with `python -m fpl_lab.ingestion.player_history --snapshot <completed-snapshot> --interval 1`; use `--resume <raw-checkpoint>` after interruption. One process per checkpoint. HTTP 429 stops the run. `event_coverage --history <completed-history>` is a separate opt-in live check. Final local checks: `.venv\Scripts\python.exe -m pytest` — **25 passed**; `.venv\Scripts\python.exe -m ruff check .` — **passed**. A prior concurrent full test hit Streamlit AppTest's default three-second timeout on a loaded machine; the test timeout was raised to 15 seconds and the full suite then passed. GitHub CI subsequently passed as recorded above.
 
 ## Current-data increment — 2026-12-27
 
 - Owner approved raw JSON snapshots plus normalized Parquet, and prioritizing the current FPL API over the historical import. The first implementation covers public `bootstrap-static/` and `fixtures/` only, with bounded retries, a 60-minute cache, explicit season argument, UTC source timestamps, content hashes and a manifest. `pandas` and `pyarrow` are direct locked dependencies. Data and app/model code remain separate.
 - Final live smoke produced `data/processed/20261227T202941Z-695cfe42` (schema version 2), with 689 players, 20 teams, 38 events, four positions and 380 fixtures; a second invocation reused it from cache. Earlier local smoke snapshots remain in the ignored data directories. Data are not committed. Season is user-supplied, not verified by the API.
-- Source inspection also checked one player history and current-event live endpoint, but they are not yet ingested. Historical 2026-27 merged data reached GW10 while the live current event was GW17. Its updater cadence, xP leakage risk and unverified data rights are documented in `docs/data_sources.md`; historical import remains deferred.
-- Local checks after implementation: `.venv\Scripts\python.exe -m pytest` — **16 passed**; `.venv\Scripts\python.exe -m ruff check .` — **passed**; `uv lock --check --offline` with a writable local cache — **passed**; `python -m pip check` — **no broken requirements**. Live refresh and a separate cache reuse succeeded. Linux/GitHub CI has not yet been run on this increment. No forecasts, models or app data display exist. Existing snapshots are not automatically used as fallback on failed refresh.
+- Initial source inspection also checked one player history and current-event live endpoint; the subsequent player-history increment is described above. Historical 2026-27 merged data reached GW10 while the live current event was GW17. Its updater cadence, xP leakage risk and unverified data rights are documented in `docs/data_sources.md`; historical import remains deferred.
+- Local checks after implementation: `.venv\Scripts\python.exe -m pytest` — **16 passed**; `.venv\Scripts\python.exe -m ruff check .` — **passed**; `uv lock --check --offline` with a writable local cache — **passed**; `python -m pip check` — **no broken requirements**. Live refresh and a separate cache reuse succeeded; GitHub CI later passed as recorded above. No forecasts, models or app data display exist. Existing snapshots are not automatically used as fallback on failed refresh.
 
 ## Foundation — 2026-12-27
 
@@ -28,8 +36,8 @@
 
 ## Next actions
 
-1. Verify and document the completed first data increment, then review the next scope with the owner. Never force-push.
-2. Later increments need player-fixture histories, strict as-of modeling, fixture finalization and rescheduling, historical import/source rights, and data display/freshness. Do not assume present cumulative values existed at prior deadlines.
+1. Review the accepted ADR and agree the scope of its first implementation; never force-push. Preserve raw and normalized snapshot history.
+2. Later increments need cutoff enforcement and finalization/versioned corrections, capture scheduling, historical import/source rights, and data display/freshness. Do not assume present cumulative values existed at prior deadlines.
 
 ## Handoff
 

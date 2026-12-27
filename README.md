@@ -52,6 +52,10 @@ To compare gameweek endpoint coverage after an import, run `.\.venv\Scripts\pyth
 
 The future application should offer a Czech/English language switch. It is not implemented in the starter.
 
+## Backtesting and data availability
+
+The agreed design requires recorded pre-deadline inputs and conservative eligibility for FPL points; it never replaces missing historical snapshots with later data. See [the finalization and as-of decision](docs/decisions/0001-finalization-and-as-of.md) for the proposed rules, coverage limitations and tests. These rules and automated pre-deadline collection are **not implemented yet**; the current history table may contain provisional results.
+
 ## Navigation
 
 - `AGENTS.md`: shared instructions for both assistants.
@@ -60,6 +64,7 @@ The future application should offer a Czech/English language switch. It is not i
 - `docs/SKILLS.md`: project workflow index.
 - `docs/features/squad_builder.md`: manual squad planner specification.
 - `docs/data_sources.md`, `docs/models/`, `docs/decisions/`: data, model and technical documentation.
+- `docs/decisions/0001-finalization-and-as-of.md`: agreed backtest data and finalization design, awaiting implementation.
 - `src/fpl_lab/`, `tests/`: application code and tests.
 - `.github/workflows/ci.yml`: GitHub Actions checks; consult the project state for actual results.
 

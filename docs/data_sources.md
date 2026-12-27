@@ -8,6 +8,8 @@ Selected observed types across all player rows: IDs, team, position and `now_cos
 
 One public `element-summary/{id}/` and `event/17/live/` request also returned HTTP 200. Player summary contained `history`, `history_past`, and `fixtures`; live event contained `elements` with `stats` and `explain`. One player is not a coverage or schema guarantee. These endpoints are not ingested by the current increment.
 
+At 21:11 UTC, `event-status/` returned HTTP 200 with two GW17 dates, each with `bonus_added=false` and `points="p"`. In the earlier frozen bootstrap/fixture sample, GW17 had `data_checked=false`; nine fixtures had `finished_provisional=true` while `finished=false`, and one had started without a provisional finish. Treat these as observed values only: the API field semantics are not an official stability guarantee. The accepted but unimplemented finalization and as-of design is in [ADR 0001](decisions/0001-finalization-and-as-of.md).
+
 ## Historical source and terms
 
 [vaastav/Fantasy-Premier-League](https://github.com/vaastav/Fantasy-Premier-League) publishes historical CSV files. Its README says weekly updates ended after 2024-25; later updates are periodic. On 2026-12-27 the 2026-27 `merged_gw.csv` was reachable and contained 6,562 rows across GW1–GW10, while the live FPL API identified GW17 as current. It is therefore not a current-season live feed. The repository warns that its `xP` may include post-match information; exclude it by default for pre-deadline modeling. This cannot be repaired merely by assuming retrospective values were known at the deadline.
