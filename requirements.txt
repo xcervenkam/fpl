@@ -1,0 +1,3 @@
+# Deployment installs the local project; actual runtime dependencies live in pyproject.toml.
+# Confirm the hosting platform's dependency handling before deployment.
+.
