@@ -1,12 +1,12 @@
 # FPL Analytics Lab
 
-Vývoj vlastní statisticky podložené webové aplikace pro Fantasy Premier League. Toto je **startovní repozitář, nikoli hotová aplikace**. Obsahuje zadání, projektové skilly, minimální Python/Streamlit skeleton a první testy; live data a predikční modely zatím nejsou implementovány.
+An original, statistically grounded decision-support application for Fantasy Premier League. This is a **starter project, not a finished application**: it contains the project brief, shared workflows, a minimal Python/Streamlit skeleton and initial tests. Live data and prediction models are not implemented yet.
 
-## Jak začít na Windows
+## Getting started on Windows
 
-Otevři přímo kořen projektu v Codexu nebo Antigravity. Projekt používá Python 3.14 a izolované prostředí `.venv`; na tomto počítači je Python 3.14.11 nainstalovaný také lokálně v ignorované složce `.python`. Tyto složky se nesdílejí přes Git.
+Open the project root in Codex or Antigravity. The project uses Python 3.14 and an isolated `.venv` environment. In this local setup Python 3.14.11 is installed in the ignored `.python` directory. Neither directory is stored in Git.
 
-Příkazy z kořene projektu v PowerShellu s lokální instalací Pythonu:
+From the project root in PowerShell, using that local Python installation:
 
 ```powershell
 .\.python\python.exe -m venv .venv
@@ -17,30 +17,32 @@ Příkazy z kořene projektu v PowerShellu s lokální instalací Pythonu:
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Na jiném počítači použij místo prvního příkazu `py -3.14 -m venv .venv` s vlastním Pythonem 3.14. `pyproject.toml` popisuje přímé závislosti; `uv.lock` zaznamenává jejich konkrétní verze a kontrolní součty i pro Linux CI. Po úpravě závislostí spusť `uv lock`, ověř instalaci a testy a změny obou souborů ulož společně. `requirements.txt` je dosud pouze návrh pro budoucí deployment; jeho použití a návaznost na lock je třeba ověřit před nasazením. Aplikace se zatím nepřipojuje k FPL účtu.
+On another computer, use your own Python 3.14 installation, for example `py -3.14 -m venv .venv` for the first command. `pyproject.toml` defines direct dependencies; `uv.lock` records resolved versions and hashes, including for Linux CI. After changing dependencies, run `uv lock`, verify installation and tests, and commit both files together. `requirements.txt` is a deployment placeholder; verify its use and relationship to the lock before deploying. The application does not currently connect to an FPL account.
 
-## Co bude aplikace obsahovat
+## Planned features
 
-- Player Analytics — živé statistiky, ceny, xG/xA, DEFCON, xPts a porovnávání hráčů.
-- Fixture Analytics — Poissonovy modely skóre, síly týmů a čistá konta.
-- **Squad Builder** — vlastní sestavy, aktuální ceny, rozpočet, start GW a vlastní počet budoucích gameweeků, srovnání alternativ, Free Hit, Wildcard.
-- My Team — volitelný, pouze čtecí import skutečného týmu.
-- Squad Optimizer — automatické návrhy optimální sestavy a přestupů s pravidly FPL.
-- Model Lab — reprodukovatelná validace a diagnostika modelů.
+- Player Analytics — statistics, prices, xG/xA, DEFCON, xPts and player comparisons.
+- Fixture Analytics — Poisson score models, team strengths and clean-sheet probabilities.
+- Squad Builder — hypothetical squads, current prices, budget, start GW and adjustable horizon, scenario comparisons, Free Hit and Wildcard.
+- My Team — optional read-only import of a real FPL team.
+- Squad Optimizer — lineup and transfer suggestions subject to FPL rules.
+- Model Lab — reproducible model validation and diagnostics.
 
-## Navigace
+The future application should offer a Czech/English language switch. It is not implemented in the starter.
 
-- `AGENTS.md`: hlavní instrukce pro oba asistenty.
-- `PROJECT_BRIEF.md`: původní zadání rozšířené o Squad Builder, data, modely a akceptační kritéria.
-- `docs/PROJECT_STATE.md`: průběžný stav vývoje a další krok.
-- `docs/SKILLS.md`: přehled projektových skillů.
-- `docs/features/squad_builder.md`: detailní specifikace ručního plánovače sestav.
-- `docs/data_sources.md`, `docs/models/`, `docs/decisions/`: technická a modelová dokumentace.
-- `src/fpl_lab/`, `tests/`: aplikace a testy.
-- `.github/workflows/ci.yml`: návrh CI workflow; spustí se až na GitHubu, pokud ho schválíš a pushneš.
+## Navigation
 
-## Git a výměna asistentů
+- `AGENTS.md`: shared instructions for both assistants.
+- `PROJECT_BRIEF.md`: product brief, data, models and acceptance criteria.
+- `docs/PROJECT_STATE.md`: current state, checks and next actions.
+- `docs/SKILLS.md`: project workflow index.
+- `docs/features/squad_builder.md`: manual squad planner specification.
+- `docs/data_sources.md`, `docs/models/`, `docs/decisions/`: data, model and technical documentation.
+- `src/fpl_lab/`, `tests/`: application code and tests.
+- `.github/workflows/ci.yml`: GitHub Actions checks; consult the project state for actual results.
 
-Používej **jeden stejný lokální adresář** v Codexu i Antigravity. Lokální větev `main` navazuje na existující úvodní commit vzdáleného repozitáře; první projektový push vyžaduje souhlas. Nepřepisuj neuložené změny druhého asistenta; před změnou nástroje aktualizujte projektový stav a zkontrolujte Git.
+## Git and assistant handoff
 
-Oficiální veřejná FPL data budou využita pouze ke čtení. Aplikace nebude provádět skutečné přestupy ani aktivovat chipy.
+Use the **same local project directory** in Codex and Antigravity. Check Git status and update the project state before changing assistants, and do not overwrite another contributor's uncommitted changes. A local commit records changes; a push publishes those commits to the configured remote.
+
+Public FPL data will be used read-only. The application will not make transfers or activate chips in a real FPL account.

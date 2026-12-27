@@ -12,6 +12,8 @@ The owner wants to develop iteratively with Codex, with the option to switch to 
 
 The owner understands applied mathematics/statistics, has experience with R, but is not a professional IT developer. Explain key IT concepts and decisions in Czech, at a high level, and discuss important mathematical modeling choices with the owner. The mathematical rigor, interpretability, reproducibility and real predictive validation of the models are more important than cosmetic features or novel ML methods.
 
+Keep repository documentation, including the README, in English. The application should support switching between Czech and English; this is a future UI requirement, not a claim that localization is already implemented. Continue communicating with the owner in Czech.
+
 The owner is interested in a two-Poisson model for football scores and methods transferable from statistical work on their thesis. Do not claim to know the exact contents of the thesis unless the owner supplies it.
 
 ## 2. Product vision
