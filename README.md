@@ -1,6 +1,6 @@
 # FPL Analytics Lab
 
-An original, statistically grounded decision-support application for Fantasy Premier League. This is a **starter project, not a finished application**: it contains the project brief, shared workflows, a minimal Python/Streamlit skeleton and initial tests. Live data and prediction models are not implemented yet.
+An original, statistically grounded decision-support application for Fantasy Premier League. This is an **early development project, not a finished application**. A first read-only data snapshot pipeline is available; prediction models and a data-driven UI are not implemented yet.
 
 ## Getting started on Windows
 
@@ -18,6 +18,16 @@ From the project root in PowerShell, using that local Python installation:
 ```
 
 On another computer, use your own Python 3.14 installation, for example `py -3.14 -m venv .venv` for the first command. `pyproject.toml` defines direct dependencies; `uv.lock` records resolved versions and hashes, including for Linux CI. After changing dependencies, run `uv lock`, verify installation and tests, and commit both files together. `requirements.txt` is a deployment placeholder; verify its use and relationship to the lock before deploying. The application does not currently connect to an FPL account.
+
+## Fetch a local FPL snapshot
+
+From the project root, choose the actual current season explicitly:
+
+```powershell
+.\.venv\Scripts\python.exe -m fpl_lab.ingestion.snapshot --season 2026-27
+```
+
+Raw JSON and validated Parquet tables are written under ignored `data/raw/` and `data/processed/`. The command reuses a completed snapshot for up to 60 minutes; add `--max-age-minutes 0` to request a fresh one. Season labels are supplied by the user and are not independently verified against the API. See `docs/data_sources.md` for timestamps, validation, limitations and source terms. This command requires network access; ordinary tests do not.
 
 ## Planned features
 

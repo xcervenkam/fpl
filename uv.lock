@@ -139,6 +139,8 @@ name = "fpl-analytics-lab"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "pandas" },
+    { name = "pyarrow" },
     { name = "streamlit" },
 ]
 
@@ -150,6 +152,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "pandas", specifier = ">=3.0,<4" },
+    { name = "pyarrow", specifier = ">=20,<27" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8,<10" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.9,<1" },
     { name = "streamlit", specifier = ">=1.40,<2" },
