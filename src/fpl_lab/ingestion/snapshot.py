@@ -56,11 +56,13 @@ def refresh_snapshot(data_dir: Path, season: str, max_age_minutes: int = 60) -> 
     raw_dir.mkdir(parents=True, exist_ok=False)
     bodies, metadata = {}, {}
     for name in ("bootstrap", "fixtures"):
+        started_at = datetime.now(UTC).isoformat()
         body, fetched_at = fetch_json(name)
         (raw_dir / f"{name}.json").write_bytes(body)
         bodies[name] = json.loads(body)
         metadata[name] = {
             "url": BASE_URL + ENDPOINTS[name],
+            "fetch_started_at": started_at,
             "fetched_at": fetched_at,
             "sha256": hashlib.sha256(body).hexdigest(),
         }

@@ -52,9 +52,37 @@ To compare gameweek endpoint coverage after an import, run `.\.venv\Scripts\pyth
 
 The future application should offer a Czech/English language switch. It is not implemented in the starter.
 
-## Backtesting and data availability
+## Manual point-in-time capture
 
-The agreed design requires recorded pre-deadline inputs and conservative eligibility for FPL points; it never replaces missing historical snapshots with later data. See [the finalization and as-of decision](docs/decisions/0001-finalization-and-as-of.md) for the proposed rules, coverage limitations and tests. These rules and automated pre-deadline collection are **not implemented yet**; the current history table may contain provisional results.
+Before a deadline, manually run the snapshot command with `--max-age-minutes 0`, then run the player-history import using that snapshot. Once both commands finish, use the same snapshot and the completed history directory to seal an independently verified capture:
+
+```powershell
+.\.venv\Scripts\python.exe -m fpl_lab.evaluation.manual_capture seal --snapshot data\processed\SNAPSHOT_ID --history data\processed\player-history\RUN_ID --event EVENT_NUMBER
+```
+
+Replace the placeholders with the actual paths and upcoming event number. Sealing verifies raw/normalized data, roster completeness and timestamps, copies the version into ignored local storage, and records when the complete version was available. It does not create a forecast or schedule collection. Start well in advance: a full history import takes at least one request per player and may take substantially longer if interrupted.
+
+After the event is finished and checked, manually fetch a new snapshot and record the checked deadline without re-fetching player histories:
+
+```powershell
+.\.venv\Scripts\python.exe -m fpl_lab.evaluation.manual_capture seal-deadline --snapshot data\processed\CHECKED_SNAPSHOT_ID --event EVENT_NUMBER
+```
+
+Use the printed evidence directory with the earlier capture to check input timing for an actual forecast timestamp:
+
+```powershell
+.\.venv\Scripts\python.exe -m fpl_lab.evaluation.manual_capture check --capture data\processed\captures\CAPTURE_ID --forecast-at 2026-12-29T17:00:00Z --deadline-evidence data\processed\deadline-evidence\EVIDENCE_ID
+```
+
+Replace the example timestamp with the actual forecast time. Without checked post-deadline evidence the strict retrospective check returns `awaiting_checked_deadline_evidence` and exit code 2. Add `--require-player-field FIELD` or `--require-history-field FIELD` for each additional input used by a future model. The check is not proof that a forecast existed, does not determine acceptable data freshness, and does not replace model-specific validation.
+
+To inspect how many labels were eligible as of a chosen time, use an actual capture directory and cutoff:
+
+```powershell
+.\.venv\Scripts\python.exe -m fpl_lab.evaluation.manual_capture labels --captures data\processed\captures\CAPTURE_ID --season 2026-27 --as-of 2026-12-29T17:00:00Z
+```
+
+The Python API `latest_labels(captures, season, as_of)` selects a complete, non-overlapping label version available by the specified time and returns only eligible player-fixture rows. It never fills missing rows from older versions. `strict_inputs` provides filtered retrospective inputs with checked deadline evidence; `provisional_inputs` provides filtered pre-deadline inputs explicitly marked as awaiting that later confirmation. Future models must declare their own required fields and validate their transformations. Raw history and local capture files remain outside Git. See [the finalization and as-of decision](docs/decisions/0001-finalization-and-as-of.md) for the implemented safeguards and limitations; no forecasting or backtesting engine or automated scheduler exists yet.
 
 ## Navigation
 

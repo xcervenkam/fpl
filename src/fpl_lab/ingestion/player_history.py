@@ -175,11 +175,12 @@ def import_run(data_dir: Path, run_dir: Path, interval: float = 1.0, progress=pr
     for index, player_id in enumerate(info["player_ids"], 1):
         if read_valid_player(run_dir, player_id) is None:
             path = f"element-summary/{player_id}/"
+            started_at = datetime.now(UTC).isoformat()
             raw, fetched_at = fetch_path(path, before_attempt=limiter.wait, stop_on_rate_limit=True)
             payload = json.loads(raw)
             validate_payload(payload, player_id)
             meta = {
-                "player_id": player_id, "fetched_at": fetched_at,
+                "player_id": player_id, "fetch_started_at": started_at, "fetched_at": fetched_at,
                 "url": BASE_URL + path, "sha256": hashlib.sha256(raw).hexdigest(),
             }
             atomic_write(run_dir / f"{player_id}.json", raw)
