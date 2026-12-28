@@ -2,6 +2,13 @@
 
 **Phase:** 1 — current-data ingestion, manual capture and point-in-time safeguards implemented; full forecasting/backtest integration and historical import remain pending.
 
+## Local overview and data quality — 2026-12-28
+
+- Added a Czech/English Streamlit overview of the newest local snapshot, with player name/team/position and fixture gameweek/team filters, source timestamps, stale-data warning, explicit unknown values, and a data-quality tab. It verifies raw/normalized snapshot integrity, does not fetch data on page reruns, and reports a missing or invalid snapshot instead of inventing data. Checked fixture status uses the agreed conservative event flags; observed season xG/xA are not predictions. See README for use.
+- Audited baseline `20261228T102629Z-add2ab10` and associated sealed capture `20261228T104210Z-2e0da0e4`; counts, expected missing scores, missing availability and eligibility caveats are recorded in `docs/data_quality.md`. Data remain local and ignored by Git. Quality observations describe that point in time only.
+- Local checks: `.venv\Scripts\python.exe -m pytest -q --tb=short` — **53 passed**; `.venv\Scripts\python.exe -m ruff check .` — **passed**. Offline Streamlit AppTest exercises Czech/English, filters, missing data and corrupted snapshots. A separate AppTest against the actual local snapshot rendered 691 player rows and 380 fixture rows without app exceptions.
+- On 2026-12-28, a headless server bound to `127.0.0.1:18502` outside the restricted tool network returned HTTP 200 `ok` from `/_stcore/health`. Browser verification displayed actual snapshot counts, player search, fixture and quality tabs, and both languages. The earlier request had timed out inside the restricted tool environment; the outside-sandbox result indicates the restriction was environmental, although the exact network cause was not isolated. Browser testing found that selected filter labels could remain in the previous language; widgets now refresh on language changes while preserving their values, with an offline regression test. The verification server was temporary; local startup uses the README command.
+
 ## Manual capture and as-of controls — 2026-12-28
 
 - Owner approved the ADR rules and manual pre-deadline collection; no scheduler is authorized or configured. `manual_capture seal` copies and validates a complete matching snapshot/history batch, records a post-publication receipt, and creates versioned player-fixture eligibility labels. `seal-deadline` records checked post-deadline evidence from a compact snapshot. `check` enforces capture/forecast timing, checked deadline evidence, selected required fields and fixture assignment completeness; `latest_labels` selects a non-overlapping complete version observed by a specified cutoff and returns only eligible rows. `strict_inputs` provides checked retrospective inputs; `provisional_inputs` allows live pre-deadline inputs but explicitly leaves deadline confirmation pending. See README and `docs/data_sources.md` for limits; no model or end-to-end backtest uses these primitives yet.
@@ -45,10 +52,10 @@
 ## Next actions
 
 1. After GW18 is actually finished and checked, manually refresh bootstrap/fixtures, seal checked deadline evidence for event 18, and run `manual_capture check` against the pre-deadline capture with an actual forecast time. Do not invent a forecast or claim this proves one was produced. Preserve raw and normalized snapshot history.
-2. Later increments need model-specific feature validation, an end-to-end as-of backtest, capture freshness/retention and scheduling decisions, historical source rights, and data display. Do not assume present cumulative values existed at prior deadlines; never force-push.
+2. Later increments need model-specific feature validation, an end-to-end as-of backtest, capture freshness/retention and scheduling decisions, and historical source rights. Do not assume present cumulative values existed at prior deadlines; never force-push.
 
 ## Handoff
 
-Owner preference: communicate in Czech; write repository documentation, including README, in English. The future UI must offer a Czech/English language switch; it is not implemented yet.
+Owner preference: communicate in Czech; write repository documentation, including README, in English. The initial UI offers a Czech/English language switch; preserve both languages in future features.
 
 Use the same root directory for Codex and Antigravity. Check `git status --short --branch`, recent history and this file before changes. See README for setup and commands, `docs/SKILLS.md` for workflows, and `PROJECT_BRIEF.md` for the roadmap. Never commit credentials, a real manager ID, private scenario data or raw unlicensed datasets.

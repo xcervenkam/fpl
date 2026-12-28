@@ -66,7 +66,7 @@ def _id(value: object, label: str) -> str:
     return value
 
 
-def _validate_snapshot(base: Path, raw_base: Path) -> tuple[dict, dict[str, pd.DataFrame]]:
+def validate_snapshot(base: Path, raw_base: Path) -> tuple[dict, dict[str, pd.DataFrame]]:
     """Verify raw source bytes, timestamps and all normalized snapshot tables."""
     snapshot = read_json(base / "manifest.json")
     _id(snapshot.get("snapshot_id"), "snapshot ID")
@@ -98,7 +98,7 @@ def _validate_snapshot(base: Path, raw_base: Path) -> tuple[dict, dict[str, pd.D
 
 def _validate_sources(base: Path, raw_base: Path, hist: Path, raw_hist: Path) -> tuple[dict, dict]:
     """Rebuild each table from the retained raw bytes; reject partial or mixed batches."""
-    snapshot, tables = _validate_snapshot(base, raw_base)
+    snapshot, tables = validate_snapshot(base, raw_base)
     history = read_json(hist / "manifest.json")
     run = read_json(raw_hist / "run.json")
     snapshot_id = _id(snapshot.get("snapshot_id"), "snapshot ID")
@@ -359,7 +359,7 @@ def seal_deadline_evidence(data_dir: Path, snapshot_dir: Path, event_id: int) ->
         _copy_file(snapshot_dir / name, base / name)
     for name in ("bootstrap.json", "fixtures.json"):
         _copy_file(raw_source / name, raw / name)
-    snapshot, tables = _validate_snapshot(base, raw)
+    snapshot, tables = validate_snapshot(base, raw)
     row = tables["events"][tables["events"]["id"] == event_id]
     if len(row) != 1 or not is_true(row.iloc[0]["data_checked"]):
         raise ValueError("Deadline evidence event is missing or not checked")

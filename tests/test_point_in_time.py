@@ -261,7 +261,7 @@ def test_fetch_start_after_completion_is_rejected(tmp_path, monkeypatch):
     ).isoformat()
     source_path.write_text(json.dumps(source), encoding="utf-8")
     with pytest.raises(ValueError, match="fetch start is after completion"):
-        archive._validate_snapshot(base, raw)
+        archive.validate_snapshot(base, raw)
 
 
 def test_corrupt_future_capture_does_not_change_earlier_label_view(tmp_path, monkeypatch):

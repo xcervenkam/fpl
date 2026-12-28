@@ -1,6 +1,6 @@
 # FPL Analytics Lab
 
-An original, statistically grounded decision-support application for Fantasy Premier League. This is an **early development project, not a finished application**. A first read-only data snapshot pipeline is available; prediction models and a data-driven UI are not implemented yet.
+An original, statistically grounded decision-support application for Fantasy Premier League. This is an **early development project, not a finished application**. A read-only local data pipeline and an initial player and fixture overview are available; prediction models are not implemented yet.
 
 ## Getting started on Windows
 
@@ -29,6 +29,10 @@ From the project root, choose the actual current season explicitly:
 
 Raw JSON and validated Parquet tables are written under ignored `data/raw/` and `data/processed/`. The command reuses a completed snapshot for up to 60 minutes; add `--max-age-minutes 0` to request a fresh one. Season labels are supplied by the user and are not independently verified against the API. See `docs/data_sources.md` for timestamps, validation, limitations and source terms. This command requires network access; ordinary tests do not.
 
+## Explore the snapshot
+
+Run the Streamlit command above after fetching a snapshot. Choose Czech or English in the sidebar, then explore players, fixtures and data quality in the tabs. Player filters cover name, club and position; fixture filters cover gameweek and club. The application validates the newest local snapshot against its raw source files and shows an explanation if it is missing or invalid. It displays the source timestamps and warns when the older source is more than 24 hours old. Refresh the snapshot manually; opening the app does not fetch live data. The season label is supplied during import, and season xG/xA are observed cumulative values, not forecasts. Unknown availability is not treated as zero. See `docs/data_quality.md` for the latest recorded audit and its limitations.
+
 ## Import player histories
 
 Start a complete, sequential import using a completed baseline snapshot directory:
@@ -50,7 +54,7 @@ To compare gameweek endpoint coverage after an import, run `.\.venv\Scripts\pyth
 - Squad Optimizer — lineup and transfer suggestions subject to FPL rules.
 - Model Lab — reproducible model validation and diagnostics.
 
-The future application should offer a Czech/English language switch. It is not implemented in the starter.
+The initial overview supports Czech and English; future features should preserve both languages.
 
 ## Manual point-in-time capture
 
@@ -91,8 +95,8 @@ The Python API `latest_labels(captures, season, as_of)` selects a complete, non-
 - `docs/PROJECT_STATE.md`: current state, checks and next actions.
 - `docs/SKILLS.md`: project workflow index.
 - `docs/features/squad_builder.md`: manual squad planner specification.
-- `docs/data_sources.md`, `docs/models/`, `docs/decisions/`: data, model and technical documentation.
-- `docs/decisions/0001-finalization-and-as-of.md`: agreed backtest data and finalization design, awaiting implementation.
+- `docs/data_sources.md`, `docs/data_quality.md`, `docs/models/`, `docs/decisions/`: data, quality, model and technical documentation.
+- `docs/decisions/0001-finalization-and-as-of.md`: agreed backtest data and finalization safeguards.
 - `src/fpl_lab/`, `tests/`: application code and tests.
 - `.github/workflows/ci.yml`: GitHub Actions checks; consult the project state for actual results.
 
